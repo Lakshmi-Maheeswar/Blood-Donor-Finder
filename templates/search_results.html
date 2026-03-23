@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Matching Donors - Blood Donor Finder{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    #map { height: 400px; border-radius: 16px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="fw-bold mb-4">Matching Donors for {{ blood_request.blood_group }}</h2>
+        <div id="map"
+             data-hospital-lat="{{ blood_request.latitude }}"
+             data-hospital-lon="{{ blood_request.longitude }}"
+             data-hospital-name="{{ blood_request.hospital }}"
+             data-donors="{{ donors | tojson | e }}">
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <h4 class="fw-bold mb-3">Donor List</h4>
+        {% if donors %}
+            <div class="table-responsive glass-card p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Name</th>
+                            <th>Blood Group</th>
+                            <th>City</th>
+                            <th>Distance</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donor in donors %}
+                            <tr>
+                                <td class="ps-4 fw-semibold">{{ donor.username }}</td>
+                                <td><span class="badge bg-danger">{{ donor.blood_group }}</span></td>
+                                <td>{{ donor.city }}</td>
+                                <td>{{ donor.distance }}</td>
+                                <td class="text-center">
+                                    {% if blood_request.status == 'Open' %}
+                                    <form action="{{ url_for('mark_donated', request_id=blood_request.id, donor_id=donor.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-success">Mark as Donated</button>
+                                    </form>
+                                    {% else %}
+                                        <span class="text-muted">Fulfilled</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                <p class="mb-0">No matching donors found within the radius. Try broadening your reach.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    var mapEl = document.getElementById('map');
+    var hospitalLat = parseFloat(mapEl.dataset.hospitalLat);
+    var hospitalLon = parseFloat(mapEl.dataset.hospitalLon);
+    var hospitalName = mapEl.dataset.hospitalName;
+    var donors = JSON.parse(mapEl.dataset.donors);
+
+    if (hospitalLat && hospitalLon) {
+        var map = L.map('map').setView([hospitalLat, hospitalLon], 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Marker for hospital
+        L.marker([hospitalLat, hospitalLon], {
+            icon: L.icon({
+                iconUrl: 'https://cdn0.iconfinder.com/data/icons/small-n-flat/24/678111-map-marker-512.png',
+                iconSize: [32, 32]
+            })
+        }).addTo(map).bindPopup('<b>Hospital:</b> ' + hospitalName).openPopup();
+
+        // Markers for donors
+        if (donors && donors.length > 0) {
+            donors.forEach(function(donor) {
+                if (donor.lat && donor.lon) {
+                    L.marker([donor.lat, donor.lon]).addTo(map)
+                        .bindPopup('<b>' + donor.username + '</b><br>Blood: ' + donor.blood_group + '<br>Distance: ' + donor.distance);
+                }
+            });
+        }
+    } else {
+        mapEl.innerHTML = '<div class="alert alert-danger">Hospital location coordinates missing. Map cannot be displayed.</div>';
+    }
+</script>
+{% endblock %}

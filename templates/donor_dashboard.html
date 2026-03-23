@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Dashboard - Blood Donor Finder{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-12">
+        <div class="glass-card shadow-lg bg-white border-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-1">Hello, {{ current_user.username }}! 👋</h2>
+                    <p class="text-muted">You are registered as a <strong>{{ current_user.blood_group }}</strong> donor in <strong>{{ current_user.city }}</strong>.</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge rounded-pill bg-{{ 'success' if current_user.is_available else 'danger' }} p-3 fs-6">
+                        {{ 'Available' if current_user.is_available else 'Cooldown/Unavailable' }}
+                    </span>
+                    <p class="mt-2 small text-muted">Badges Earned: 🎖️ {{ current_user.badge_count }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="glass-card h-100 p-4">
+            <h4 class="fw-bold mb-3">Quick Actions</h4>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('profile') }}" class="btn btn-outline-primary">Update Profile/Availability</a>
+            </div>
+            <div class="mt-4 pt-3 border-top">
+                <p class="small text-muted mb-1">Last Donation:</p>
+                <p class="fw-bold">{{ current_user.last_donation_date.strftime('%B %d, %Y') if current_user.last_donation_date else 'Never' }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="glass-card h-100 p-4">
+            <h4 class="fw-bold mb-3">Your Donation Impact</h4>
+            <p class="text-muted">Thanks to your contribution, lives have been saved. Keep your status updated to receive requests.</p>
+            <!-- Here you could list requests that matched this donor if you had a notification system -->
+            <div class="alert alert-info mt-4">
+                <p class="mb-0"><strong>Tip:</strong> Ensure your city is accurate to receive relevant requests in your area.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

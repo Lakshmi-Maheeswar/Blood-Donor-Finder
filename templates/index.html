@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Blood Donor Finder{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5">
+    <div class="col-md-6 px-4">
+        <h1 class="display-4 fw-bold mb-3" style="color: var(--primary-color);">Every Drop Counts. <br>Save a Life Today.</h1>
+        <p class="lead text-muted mb-4">Connect with blood donors near you in seconds. Our platform simplifies the process of finding life-saving blood in times of emergency.</p>
+        <div class="d-grid gap-2 d-md-flex">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Register as Donor</a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-danger btn-lg ms-md-2">Need Blood?</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6 mt-4 mt-md-0">
+        <img src="/static/img/blood_donation_hero.png" alt="Blood Donation Hero" class="img-fluid rounded-4 shadow-lg">
+    </div>
+</div>
+
+<div class="row g-4 text-center mt-5">
+    <div class="col-md-4">
+        <div class="glass-card h-100 p-4">
+            <h3 class="h4 fw-bold mb-3">📍 Geolocation Search</h3>
+            <p class="text-muted">Find matching donors within your city radius using our advanced search and map system.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card h-100 p-4">
+            <h3 class="h4 fw-bold mb-3">🕒 Auto Cooldown</h3>
+            <p class="text-muted">Donor safety is our priority. Automatic 56-day cooldown ensures responsible and healthy donation cycles.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card h-100 p-4">
+            <h3 class="h4 fw-bold mb-3">📧 Real-time Alerts</h3>
+            <p class="text-muted">Donors receive instant email notifications when a matching request is posted in their area.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
